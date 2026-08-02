@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4efdf" />
+    <title>Charlie — Stop Motion Studio</title>
+    <link rel="stylesheet" href="styles.css?v=3" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Charlie home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span>CHARLIE</span>
+      </a>
+      <p class="eyebrow">Stop Motion Studio</p>
+      <button id="aboutButton" class="text-button" type="button">How it works</button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="kicker">Your tiny film studio</p>
+          <h1>Make still things<br /><em>move.</em></h1>
+        </div>
+        <p class="intro">Pose it. Snap it. Nudge it. Repeat. Charlie turns photos from your camera into a stop-motion film—right in your browser.</p>
+      </section>
+
+      <section class="studio" aria-label="Stop motion workspace">
+        <div class="stage-column">
+          <div id="stage" class="stage empty">
+            <video id="camera" autoplay muted playsinline></video>
+            <canvas id="playbackCanvas"></canvas>
+            <img id="onionFrame" alt="Previous frame overlay" />
+            <div id="emptyState" class="empty-state">
+              <span class="aperture" aria-hidden="true"></span>
+              <h2>Ready when you are</h2>
+              <p>Turn on your camera or add photos you already took.</p>
+              <div class="empty-actions">
+                <button id="startCameraButton" class="button primary" type="button">Use my camera</button>
+                <button id="importButton" class="button secondary" type="button">Add photos</button>
+              </div>
+            </div>
+            <div id="countdown" class="countdown" aria-live="assertive"></div>
+            <div id="stageBadge" class="stage-badge" hidden>LIVE</div>
+          </div>
+
+          <div class="camera-tools" aria-label="Camera framing controls">
+            <label>Zoom <output id="zoomOutput">1.0×</output><input id="zoomRange" type="range" min="1" max="3" value="1" step="0.1" /></label>
+            <label>Left / right <input id="panXRange" type="range" min="-100" max="100" value="0" /></label>
+            <label>Up / down <input id="panYRange" type="range" min="-100" max="100" value="0" /></label>
+            <button id="resetFramingButton" class="reset-framing" type="button">Reset crop</button>
+          </div>
+
+          <div class="capture-bar">
+            <div class="capture-option">
+              <label for="countdownSelect">Timer</label>
+              <select id="countdownSelect">
+                <option value="0">Off</option>
+                <option value="3">3 sec</option>
+                <option value="5">5 sec</option>
+                <option value="10">10 sec</option>
+              </select>
+            </div>
+            <div class="shutter-group">
+              <button id="captureButton" class="shutter" type="button" disabled aria-label="Capture frame"><span></span></button>
+              <span class="key-hint"><kbd>Space</kbd> snap · <kbd>D</kbd> undo</span>
+            </div>
+            <div class="capture-option onion-control">
+              <label for="onionToggle">Onion skin</label>
+              <button id="onionToggle" class="toggle" type="button" role="switch" aria-checked="true"><span></span></button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="sidebar">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-label">Your roll</p>
+              <h2><span id="frameCount">0</span> frames</h2>
+            </div>
+            <div class="roll-actions">
+              <button id="clearAllButton" class="clear-button" type="button" disabled>Clear all</button>
+              <button id="addMoreButton" class="icon-button" type="button" title="Add photos" aria-label="Add photos">+</button>
+            </div>
+          </div>
+
+          <div id="filmstrip" class="filmstrip">
+            <p id="filmstripEmpty" class="filmstrip-empty">Your captured frames will appear here.</p>
+          </div>
+
+          <div class="playback-controls">
+            <button id="playButton" class="play-button" type="button" disabled><span aria-hidden="true">▶</span> Play film</button>
+            <div class="speed-control">
+              <div><label for="fpsRange">Speed</label><output id="fpsOutput">8 fps</output></div>
+              <input id="fpsRange" type="range" min="1" max="24" value="8" />
+              <div class="range-labels"><span>Dreamy</span><span>Zippy</span></div>
+            </div>
+            <button id="exportButton" class="button export" type="button" disabled>Save video <span>→</span></button>
+          </div>
+        </aside>
+      </section>
+
+      <section class="movie-library" aria-labelledby="movieLibraryTitle">
+        <div class="library-heading">
+          <div>
+            <p class="kicker">The cutting room</p>
+            <h2 id="movieLibraryTitle">Saved movies</h2>
+          </div>
+          <div class="stitch-actions">
+            <span id="stitchHelp">Select clips in playback order</span>
+            <button id="stitchButton" class="button primary" type="button" disabled>Stitch selected</button>
+          </div>
+        </div>
+        <div id="movieGrid" class="movie-grid"><p class="library-empty">Loading saved movies…</p></div>
+      </section>
+
+      <input id="fileInput" type="file" accept="image/*" multiple hidden />
+    </main>
+
+    <dialog id="aboutDialog">
+      <button id="closeDialogButton" class="dialog-close" type="button" aria-label="Close">×</button>
+      <p class="kicker">Three easy steps</p>
+      <h2>Make your first film</h2>
+      <ol>
+        <li><strong>Set the scene.</strong> Keep your camera steady and arrange your subject.</li>
+        <li><strong>Snap and nudge.</strong> Take a frame, move your subject a little, and repeat.</li>
+        <li><strong>Play and export.</strong> Pick a speed, preview the motion, and save your video.</li>
+      </ol>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="app.js?v=3"></script>
+  </body>
+</html>
