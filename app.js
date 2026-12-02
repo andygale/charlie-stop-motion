@@ -13,7 +13,7 @@ const elements = {
   about: $('#aboutDialog')
 };
 
-const state = { frames: [], movies: [], stitchSelection: [], stream: null, playing: false, capturing: false, cameraView: false, activeIndex: -1, onion: true, timerId: null, zoom: 1, panX: 0, panY: 0 };
+const state = { frames: [], movies: [], stitchSelection: [], stream: null, playing: false, capturing: false, exporting: false, cameraView: false, activeIndex: -1, onion: true, timerId: null, zoom: 1, panX: 0, panY: 0 };
 const ctx = elements.canvas.getContext('2d');
 
 function toast(message) {
@@ -90,7 +90,7 @@ function captureNow() {
 }
 
 async function captureWithTimer() {
-  if (state.capturing || state.playing || !state.stream) return;
+  if (state.capturing || state.playing || state.exporting || !state.stream) return;
   state.capturing = true;
   returnToCamera();
   const seconds = Number(elements.timer.value);
@@ -213,6 +213,7 @@ async function drawFrame(src) {
 }
 
 async function playFilm() {
+  if (state.exporting) return;
   if (state.playing) {
     state.playing = false;
     elements.play.innerHTML = '<span aria-hidden="true">▶</span> Play film';
@@ -227,6 +228,10 @@ async function playFilm() {
   elements.onion.style.display = 'none';
   elements.badge.hidden = true;
   setCanvasSizeFromFirstFrame();
+  state.playLoop = runPlayback();
+}
+
+async function runPlayback() {
   let index = 0;
   while (state.playing) {
     await drawFrame(state.frames[index]);
@@ -247,6 +252,17 @@ async function exportVideo() {
   if (!window.MediaRecorder || !elements.canvas.captureStream) return toast('Video export is not supported in this browser. Try Chrome, Edge, or Firefox.');
   elements.export.disabled = true;
   elements.export.textContent = 'Rendering…';
+  // Stop the live camera loop from painting over the canvas while it is being recorded.
+  state.exporting = true;
+  state.cameraView = false;
+  if (state.playing) {
+    // Stop playback and let its loop finish so it can't draw over the recording.
+    state.playing = false;
+    elements.play.innerHTML = '<span aria-hidden="true">▶</span> Play film';
+    await state.playLoop;
+  }
+  elements.onion.style.display = 'none';
+  elements.badge.hidden = true;
   const first = new Image();
   first.src = state.frames[0];
   await first.decode();
@@ -284,6 +300,7 @@ async function exportVideo() {
   } finally {
     elements.export.innerHTML = 'Save video <span>→</span>';
     elements.export.disabled = false;
+    state.exporting = false;
     returnToCamera();
   }
 }
@@ -423,7 +440,7 @@ async function stitchMovies() {
 }
 
 function renderLiveCamera() {
-  if (state.cameraView && !state.playing) drawCameraPreview();
+  if (state.cameraView && !state.playing && !state.exporting) drawCameraPreview();
   requestAnimationFrame(renderLiveCamera);
 }
 
